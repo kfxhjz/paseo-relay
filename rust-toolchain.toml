@@ -8,6 +8,6 @@
 # `rust-version` in Cargo.toml is the minimum supported Rust version, which can
 # legitimately stay below the pinned toolchain; it is a separate promise.
 [toolchain]
-channel = "1.100.0"
+channel = "1.100.1"
 components = ["clippy", "rustfmt"]
 profile = "minimal"
