@@ -64,7 +64,7 @@ no clustering, ownership registry, reroute protocol, or cross-node frame path.
   payloads, and close payloads are implemented directly. No third-party
   WebSocket library is used in production; `tokio-tungstenite` is a
   dev-dependency used only by integration tests.
-- **TLS** is provided by `tokio-rustls`/`rustls` (ring provider) when
+- **TLS** is provided by `tokio-rustls`/`rustls` (aws-lc-rs provider) when
   `PASEO_RELAY_TLS_CERT` and `PASEO_RELAY_TLS_KEY` are set (both or neither;
   startup rejects a half-configured pair). ALPN is limited to `http/1.1`.
   Otherwise the listener is plaintext and TLS must be terminated at the edge.

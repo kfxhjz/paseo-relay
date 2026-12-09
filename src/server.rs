@@ -266,7 +266,7 @@ pub async fn serve(config: Config) -> Result<ServerHandle> {
     config.validate()?;
 
     // Install the rustls provider once for TLS mode. Ring is compiled in.
-    let _ = rustls::crypto::ring::default_provider().install_default();
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
     let state = AppState::new(config);
     let listener = TcpListener::bind((state.config.host, state.config.port))
@@ -1220,7 +1220,7 @@ mod tests {
         }
 
         fn reloader(&self) -> Arc<TlsReloader> {
-            let _ = rustls::crypto::ring::default_provider().install_default();
+            let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
             TlsReloader::new(&Config {
                 tls_cert: Some(self.cert.clone()),
                 tls_key: Some(self.key.clone()),

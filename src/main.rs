@@ -218,7 +218,7 @@ fn healthcheck() -> Result<()> {
         format!("GET /health HTTP/1.1\r\nHost: {host_header}\r\nConnection: close\r\n\r\n");
 
     if tls {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let provider = rustls::crypto::CryptoProvider::get_default()
             .cloned()
             .ok_or_else(|| anyhow!("no rustls crypto provider"))?;
@@ -610,7 +610,7 @@ mod tests {
 
     #[test]
     fn verifier_accepts_only_the_pinned_certificate() {
-        let _ = rustls::crypto::ring::default_provider().install_default();
+        let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let provider = rustls::crypto::CryptoProvider::get_default()
             .cloned()
             .unwrap();
