@@ -58,7 +58,7 @@
   control frame 规则、text payload 的 UTF-8 校验和 close payload 都直接实现。
   生产环境不使用第三方 WebSocket 库；`tokio-tungstenite` 只是集成测试用的
   dev-dependency。
-- **TLS** 由 `tokio-rustls`/`rustls`（ring provider）提供，前提是设置了
+- **TLS** 由 `tokio-rustls`/`rustls`（aws-lc-rs provider）提供，前提是设置了
   `PASEO_RELAY_TLS_CERT` 和 `PASEO_RELAY_TLS_KEY`（必须同时设置或同时不设置；只配
   一半会在启动时拒绝）。ALPN 限制为 `http/1.1`。否则 listener 是明文，TLS 必须在
   边缘终止。收到 `SIGHUP` 或文件发生变化（每 30 秒检查一次）时会重新读取证书和私钥；
