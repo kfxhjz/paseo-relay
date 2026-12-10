@@ -8,6 +8,37 @@
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-10
+
+依赖与供应链更新；无线协议、配置或命令行变更。
+
+### 安全
+
+- 升级 `serde_json` 1.0.154 -> 1.0.157，修复 RUSTSEC-2026-0649（从 map 反序列化
+  `RawValue` 会跳过 JSON 校验）、RUSTSEC-2026-0650（解析不可信输入中的 `Value` 可能
+  栈溢出）和 RUSTSEC-2026-0659（`bool` 作为 map key 时可能产生非 UTF-8 错误信息）。
+- 将被 yank 的 `serde`/`serde_core`/`serde_derive` 1.0.229 换成 1.0.230、被 yank 的
+  `pin-project-lite` 0.2.17 换成 0.2.19，两个 lockfile 的
+  `cargo audit --deny warnings` 重新通过。
+
+### 变更
+
+- **TLS 改用 rustls 的 `aws-lc-rs` crypto provider，不再使用 `ring`。** TLS 1.3 默认
+  优先 `X25519MLKEM768` 后量子混合组；不支持该组的客户端仍协商 X25519。rustls 在
+  0.23.48 弃用了 ring provider（ring 不支持后量子算法），并且 ring 已从发布依赖图中
+  消失。本仓库实测代价：二进制 +1.4 MiB、干净构建 +12 秒、TLS 1.3 每秒握手数减少约
+  9%（来自更大的密钥交换数据），TLS 1.2 无变化。
+- `anyhow` 1.0.105、`http` 1.6.0（header 与 URI 校验修复）、`hyper` 1.13.0、
+  `rcgen` 0.14.11；`fuzz/Cargo.lock` 与 `Cargo.lock` 同步更新。
+
+### 构建
+
+- 将 Rust 固定到 1.100.1（修复 1.100.0 的 `Iterator` 推断回归），覆盖 Docker builder、
+  `rust-toolchain.toml` 以及 CI、release、compatibility 工作流。
+- 更新 GitHub Actions：`taiki-e/install-action` 2.90.12、`actions/setup-node` 7.2.0、
+  `github/codeql-action` 4.39.5、`sigstore/cosign-installer` 4.1.4、
+  `softprops/action-gh-release` 3.0.5。
+
 ### 文档
 
 - 新增完整的简体中文变更日志（`CHANGELOG.zh-CN.md`）。

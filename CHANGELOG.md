@@ -8,6 +8,43 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-10
+
+Dependency and supply-chain refresh. No wire-protocol, configuration or
+command-line change.
+
+### Security
+
+- Upgraded `serde_json` 1.0.154 -> 1.0.157 for RUSTSEC-2026-0649 (deserializing
+  `RawValue` from a map skipped JSON validation), RUSTSEC-2026-0650 (parsing
+  `Value` from untrusted input could overflow the stack) and RUSTSEC-2026-0659
+  (a `bool` map key could produce a non-UTF-8 error message).
+- Replaced the yanked `serde`/`serde_core`/`serde_derive` 1.0.229 with 1.0.230
+  and the yanked `pin-project-lite` 0.2.17 with 0.2.19, so
+  `cargo audit --deny warnings` passes again for both lockfiles.
+
+### Changed
+
+- **TLS now uses rustls's `aws-lc-rs` crypto provider instead of `ring`.** TLS
+  1.3 prefers the `X25519MLKEM768` post-quantum hybrid group; clients that do
+  not offer it still negotiate X25519. rustls deprecated its ring provider in
+  0.23.48 because ring has no post-quantum support, and ring is no longer in the
+  release dependency graph. Measured cost on this repository: +1.4 MiB binary,
+  +12 s clean build, and ~9% fewer TLS 1.3 handshakes per second from the larger
+  key share; TLS 1.2 is unchanged.
+- `anyhow` 1.0.105, `http` 1.6.0 (header and URI validation fixes), `hyper`
+  1.13.0 and `rcgen` 0.14.11, with `fuzz/Cargo.lock` kept in lockstep with
+  `Cargo.lock`.
+
+### Build
+
+- Pinned Rust 1.100.1 (fixes the 1.100.0 `Iterator`-inference regression) across
+  the Docker builder, `rust-toolchain.toml` and the CI, release and
+  compatibility workflows.
+- Updated GitHub Actions: `taiki-e/install-action` 2.90.12,
+  `actions/setup-node` 7.2.0, `github/codeql-action` 4.39.5,
+  `sigstore/cosign-installer` 4.1.4 and `softprops/action-gh-release` 3.0.5.
+
 ### Documentation
 
 - Added a complete Simplified Chinese changelog (`CHANGELOG.zh-CN.md`).
