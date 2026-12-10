@@ -267,7 +267,7 @@ jobs:
             "${annotation_args[@]}" \
             --tag "${name}:${CANDIDATE_TAG}" \
             "${sources[@]}"
-          digest="$(docker buildx imagetools inspect "${name}:${CANDIDATE_TAG}" | awk '/^Digest:/ {print $NF; exit}')"
+          digest="$(scripts/imagetools-digest.sh "${name}:${CANDIDATE_TAG}")"
           test -n "${digest}"
           {
             echo "name=${name}"
@@ -305,7 +305,7 @@ jobs:
             "${annotation_args[@]}" \
             --tag "${replay}" \
             "${sources[@]}"
-          replay_digest="$(docker buildx imagetools inspect "${replay}" | awk '/^Digest:/ {print $NF; exit}')"
+          replay_digest="$(scripts/imagetools-digest.sh "${replay}")"
           test -n "${replay_digest}"
           if [ "${replay_digest}" != "${CANDIDATE_DIGEST}" ]; then
             echo "index rebuild is not reproducible: ${replay_digest} != ${CANDIDATE_DIGEST}" >&2
@@ -415,7 +415,7 @@ jobs:
           docker buildx imagetools create \
             --tag "${NAME}:${promote_check}" \
             "${NAME}@${CANDIDATE_DIGEST}"
-          check_digest="$(docker buildx imagetools inspect "${NAME}:${promote_check}" | awk '/^Digest:/ {print $NF; exit}')"
+          check_digest="$(scripts/imagetools-digest.sh "${NAME}:${promote_check}")"
           if [ "${check_digest}" != "${CANDIDATE_DIGEST}" ]; then
             echo "copying ${NAME}@${CANDIDATE_DIGEST} to ${promote_check} produced ${check_digest}" >&2
             exit 1
@@ -424,7 +424,7 @@ jobs:
             docker buildx imagetools create \
               --tag "${NAME}:${tag}" \
               "${NAME}@${CANDIDATE_DIGEST}"
-            digest="$(docker buildx imagetools inspect "${NAME}:${tag}" | awk '/^Digest:/ {print $NF; exit}')"
+            digest="$(scripts/imagetools-digest.sh "${NAME}:${tag}")"
             if [ "${digest}" != "${CANDIDATE_DIGEST}" ]; then
               echo "${NAME}:${tag} resolved to ${digest}, expected the signed candidate ${CANDIDATE_DIGEST}" >&2
               # Best effort: retry the copy once. The scratch preflight above
