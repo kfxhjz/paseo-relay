@@ -39,9 +39,12 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # Stay on the cosign v2 line: the release notes' verify commands and the
+      # GHCR signature layout are v2-shaped. v3 changes the default bundle
+      # format, so move there deliberately and re-test the verify path.
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v2.4.1"
+          cosign-release: "v2.6.6"
       - name: Resolve the image digest from the registry
         id: image
         env:

@@ -330,9 +330,12 @@ jobs:
           echo 'published release image did not become healthy' >&2
           docker logs "${container}" >&2 || true
           exit 1
+      # Stay on the cosign v2 line: the release notes' verify commands and the
+      # GHCR signature layout are v2-shaped. v3 changes the default bundle
+      # format, so move there deliberately and re-test the verify path.
       - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
-          cosign-release: "v2.4.1"
+          cosign-release: "v2.6.6"
       # Sign the image itself, so `cosign verify <image>@<digest>` works. The
       # signature is stored in GHCR next to the image and is bound to this
       # workflow's identity through Sigstore (keyless). Signatures are attached
