@@ -1,9 +1,12 @@
 name: CI
 
 on:
+  # Tags do not trigger CI. Tagging a commit that is already on main would
+  # start a second identical run for the same tree, and release.yml re-runs
+  # fmt, clippy, tests, the audit, the fuzz smoke test and the release build
+  # against the tagged commit before anything is published.
   push:
     branches: [main]
-    tags: ["*"]
   pull_request:
     branches: [main]
 
