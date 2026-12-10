@@ -235,7 +235,9 @@ jobs:
       # assembled under `candidate-<sha>`, smoke-tested, signed, and attested
       # *before* the version tag or `latest` exists. `candidate-*` is not a
       # release tag, so a failure here leaves users on the previous release and
-      # never moves `latest`.
+      # never moves `latest`. Checks that need to rebuild or copy the index
+      # reuse the candidate tag instead of `-replay`/`-promote` scratch tags:
+      # those would alias the release manifest and could never be removed.
       - name: Create candidate multi-arch manifest
         id: candidate
         env:
@@ -300,7 +302,11 @@ jobs:
             --annotation "index:org.opencontainers.image.description=Self-hostable, wire-compatible relay for Paseo, written in Rust"
             --annotation "index:org.opencontainers.image.licenses=Apache-2.0"
           )
-          replay="${NAME}:${CANDIDATE_TAG}-replay"
+          # Rebuild the index under the same candidate tag rather than a
+          # scratch `-replay` tag. A tag is an alias of one manifest, so a
+          # second tag on the same manifest could never be deleted later
+          # without deleting the release that shares it.
+          replay="${NAME}:${CANDIDATE_TAG}"
           docker buildx imagetools create \
             "${annotation_args[@]}" \
             --tag "${replay}" \
@@ -413,14 +419,15 @@ jobs:
           # platform digests reproduces the signed/attested candidate. Verify
           # that copying that digest preserves it before touching a release
           # tag; then promote by copying the candidate digest rather than
-          # rebuilding a second index.
-          promote_check="${CANDIDATE_TAG}-promote"
+          # rebuilding a second index. The copy is exercised against the
+          # candidate tag itself so no `-promote` tag is left behind (it would
+          # share the release manifest and be undeletable afterwards).
           docker buildx imagetools create \
-            --tag "${NAME}:${promote_check}" \
+            --tag "${NAME}:${CANDIDATE_TAG}" \
             "${NAME}@${CANDIDATE_DIGEST}"
-          check_digest="$(scripts/imagetools-digest.sh "${NAME}:${promote_check}")"
+          check_digest="$(scripts/imagetools-digest.sh "${NAME}:${CANDIDATE_TAG}")"
           if [ "${check_digest}" != "${CANDIDATE_DIGEST}" ]; then
-            echo "copying ${NAME}@${CANDIDATE_DIGEST} to ${promote_check} produced ${check_digest}" >&2
+            echo "copying ${NAME}@${CANDIDATE_DIGEST} to ${CANDIDATE_TAG} produced ${check_digest}" >&2
             exit 1
           fi
           for tag in "${tags[@]}"; do
