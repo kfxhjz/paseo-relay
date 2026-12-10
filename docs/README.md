@@ -6,9 +6,9 @@
 [Why this relay](comparison.md){ .md-button }
 [GitHub repository](https://github.com/kfxhjz/paseo-relay){ .md-button }
 
-!!! info "Current release: v0.1.4"
-    Container image `ghcr.io/kfxhjz/paseo-relay:v0.1.4` (also tagged `latest`).
-    See the [v0.1.4 release notes](https://github.com/kfxhjz/paseo-relay/releases/tag/v0.1.4)
+!!! info "Current release: v0.1.5"
+    Container image `ghcr.io/kfxhjz/paseo-relay:v0.1.5` (also tagged `latest`).
+    See the [v0.1.5 release notes](https://github.com/kfxhjz/paseo-relay/releases/tag/v0.1.5)
     and the [CHANGELOG](https://github.com/kfxhjz/paseo-relay/blob/main/CHANGELOG.md).
 
 ## What it is
@@ -18,7 +18,7 @@ Paseo's daemon connects **outbound** to a relay; clients meet it there. This pro
 - **One static binary + scratch image** — no BEAM, no EPMD, no node cookie, no cluster.
 - **Bounded by default** — chunked ingress accounting, connection/session/frame limits, bounded queues, read deadlines.
 - **Fail closed** — explicit HTTP status and WebSocket close codes; no half-open state.
-- **Operations ready** — health/readiness/metrics/version endpoints, graceful drain, built-in healthcheck, optional private operations listener, multi-arch image with per-platform provenance and SBOM attestations plus a signed multi-arch index with build provenance (available since `v0.1.3`; current release `v0.1.4`).
+- **Operations ready** — health/readiness/metrics/version endpoints, graceful drain, built-in healthcheck, optional private operations listener, multi-arch image with per-platform provenance and SBOM attestations plus a signed multi-arch index with build provenance (available since `v0.1.3`; current release `v0.1.5`).
 
 ## Start here
 
