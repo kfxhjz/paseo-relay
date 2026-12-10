@@ -8,6 +8,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.1.6-rc1] - 2026-12-10
+
+Release-tooling preview. Runtime code, dependencies and configuration are
+identical to 0.1.5; this pre-release exists to exercise the updated publication
+workflow and does not move `latest`.
+
+### Changed
+
+- A tag push no longer starts a second full CI run for a commit that already
+  passed on `main`; the `Release` workflow keeps its own verification of the
+  tagged tree.
+- `Release` and `Sign release image` pin cosign v2.6.6, the supported v2 line,
+  instead of v2.4.1. Existing signatures remain verifiable.
+- Publication no longer creates `candidate-<sha>-replay` or `-promote` scratch
+  tags: the reproducibility and copy checks now rebuild and re-copy the
+  candidate tag itself. A tag aliases a manifest, so those scratch tags shared
+  the release manifest and could never be deleted afterwards; a release now
+  leaves one `candidate-<sha>` alias instead of three.
+
 ## [0.1.5] - 2026-12-10
 
 Dependency and supply-chain refresh. No wire-protocol, configuration or
