@@ -222,7 +222,9 @@ fn healthcheck() -> Result<()> {
         let provider = rustls::crypto::CryptoProvider::get_default()
             .cloned()
             .ok_or_else(|| anyhow!("no rustls crypto provider"))?;
-        let config = rustls::ClientConfig::builder()
+        let config = rustls::ClientConfig::builder_with_provider(provider.clone())
+            .with_safe_default_protocol_versions()
+            .map_err(|error| anyhow!("TLS healthcheck protocol versions: {error}"))?
             .dangerous()
             .with_custom_certificate_verifier(Arc::new(PinnedCertificateVerification {
                 provider,
