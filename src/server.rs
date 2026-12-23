@@ -265,7 +265,7 @@ impl ServerHandle {
 pub async fn serve(config: Config) -> Result<ServerHandle> {
     config.validate()?;
 
-    // Install the rustls provider once for TLS mode. Ring is compiled in.
+    // Install the rustls provider once for TLS mode. aws-lc-rs is compiled in.
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
     let state = AppState::new(config);
@@ -1126,7 +1126,12 @@ fn load_tls(cert_path: &Path, key_path: &Path) -> Result<tokio_rustls::TlsAccept
         .context("parsing TLS certificate chain")?;
     let key = PrivateKeyDer::from_pem_file(key_path)
         .with_context(|| format!("opening TLS key {}", key_path.display()))?;
-    let mut server_config = rustls::ServerConfig::builder()
+    let provider = rustls::crypto::CryptoProvider::get_default()
+        .cloned()
+        .context("no rustls crypto provider")?;
+    let mut server_config = rustls::ServerConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .context("building rustls server config")?
         .with_no_client_auth()
         .with_single_cert(certs, key)
         .context("building rustls server config")?;

@@ -1666,7 +1666,13 @@ async fn connect_tls(
 ) -> Result<TlsClient, String> {
     let mut roots = rustls::RootCertStore::empty();
     roots.add(trusted.clone()).map_err(|e| e.to_string())?;
-    let config = rustls::ClientConfig::builder()
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+    let provider = rustls::crypto::CryptoProvider::get_default()
+        .cloned()
+        .ok_or_else(|| "no rustls crypto provider".to_owned())?;
+    let config = rustls::ClientConfig::builder_with_provider(provider)
+        .with_safe_default_protocol_versions()
+        .map_err(|e| e.to_string())?
         .with_root_certificates(roots)
         .with_no_client_auth();
     let connector = tokio_rustls::TlsConnector::from(std::sync::Arc::new(config));

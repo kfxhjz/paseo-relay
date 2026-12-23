@@ -6,7 +6,13 @@
 # fuzz build resolving different versions of shared crates. That makes
 # `cargo audit --file fuzz/Cargo.lock` and the fuzzed dependency graph diverge
 # from the published binary without any CI signal. This check compares every
-# crate that appears in both lockfiles and fails on any version mismatch.
+# crate that appears in both lockfiles and fails when the fuzz lockfile resolves
+# a version the root lockfile does not.
+#
+# The root lockfile may resolve extra versions of a crate that the fuzz lockfile
+# does not need (for example dev-only dependencies and their optional deps).
+# Those are fine: what matters for audit coverage is that every crate version
+# the fuzz lockfile resolves is also resolved by the root lockfile.
 #
 # Missing crates are not detected here: `cargo metadata --manifest-path
 # fuzz/Cargo.toml --locked` in CI catches a lockfile that cannot satisfy the
@@ -51,12 +57,12 @@ def main() -> int:
     root = load(Path("Cargo.lock"))
     fuzz = load(Path("fuzz/Cargo.lock"))
     shared = sorted(root.keys() & fuzz.keys())
-    drift = [(name, root[name], fuzz[name]) for name in shared if root[name] != fuzz[name]]
+    drift = [(name, root[name], fuzz[name]) for name in shared if fuzz[name] - root[name]]
     if not drift:
         print(f"fuzz/Cargo.lock matches Cargo.lock on {len(shared)} shared crates")
         return 0
     print(
-        "fuzz/Cargo.lock drifts from Cargo.lock for "
+        "fuzz/Cargo.lock resolves versions missing from Cargo.lock for "
         f"{len(drift)} shared crate(s):",
         file=sys.stderr,
     )
